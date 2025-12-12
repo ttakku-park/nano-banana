@@ -1,13 +1,23 @@
-const { GoogleGenerativeAI } = require("@google/generative-ai");
+const { GoogleGenAI } = require("@google/genai");
 
-const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY);
+const ai = new GoogleGenAI({
+  apiKey: process.env.GEMINI_API_KEY,
+});
 
 async function testGemini() {
-  const model = genAI.getGenerativeModel({ model: "gemini-2.0-flash" });
+  const response = await ai.models.generateContent({
+    model: "gemini-2.5-flash",
+    contents: "Explain how AI works in a few words",
+  });
 
-  const result = await model.generateContent("Explain how AI works in a few words");
+  // 안전하게 텍스트 추출
+  const text =
+    response?.candidates?.[0]?.content?.parts
+      ?.map((p) => p.text)
+      .filter(Boolean)
+      .join("\n") || "⚠️ No text response from Gemini";
 
-  return result.response.text();
+  return text;
 }
 
 module.exports = { testGemini };

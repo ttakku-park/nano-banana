@@ -2,14 +2,21 @@ const express = require("express");
 const router = express.Router();
 const { generateImage } = require("../controllers/generateController");
 const { testGemini } = require("../services/geminiService");
+const multer = require("multer");
+
+// 이미지 업로드용 multer 설정
+const upload = multer({ dest: "uploads/" });
 
 // GET 테스트용
 router.get("/", (req, res) => {
   res.send("Express 서버 정상 동작 중!");
 });
 
-// POST 실제 이미지 생성 요청
-router.post("/generate", generateImage);
+router.post(
+  "/generate",
+  upload.array("images", 3), // 프론트에서 images 필드로 3개 보냄
+  generateImage
+);
 
 module.exports = router;
 

@@ -1,19 +1,22 @@
-const { callNanoAPI } = require("../services/nanobananaService");
-const { success, error } = require("../utils/responseHelper");
+const { requestNanoBanana } = require("../services/nanobananaService");
 
 exports.generateImage = async (req, res) => {
   try {
-    const { prompt, images } = req.body; // 프론트에서 받은 데이터
+    const prompt = req.body.prompt;
+    const images = req.files; // 업로드된 이미지 파일들
 
     if (!prompt) {
-      return res.status(400).json(error("prompt가 없습니다."));
+      return res.status(400).json({ error: "prompt가 필요합니다." });
     }
 
-    const result = await callNanoAPI(prompt, images);
+    const result = await requestNanoBanana(prompt, images);
 
-    return res.json(success(result));
-  } catch (err) {
-    console.error(err);
-    return res.status(500).json(error("서버 오류 (Nanobanana API 실패)"));
+    res.status(200).json({
+      success: true,
+      image: result, // Base64 or URL
+    });
+  } catch (error) {
+    console.error("이미지 생성 오류:", error);
+    res.status(500).json({ error: "이미지 생성 실패" });
   }
 };
